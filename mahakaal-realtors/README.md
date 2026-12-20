@@ -33,6 +33,6 @@ Apply the migration loop once to a fresh local database. For an existing databas
 
 This is a source snapshot for a Vinext Worker on ChatGPT Sites with a D1 binding named DB. GitHub Pages alone cannot run these server routes. This branch does not automatically deploy to the live website.
 
-For a new deployment use your own Sites project ID in .openai/hosting.json. Configure CONFIGURE_OWNER_EMAIL_SHA256 in app/api/inbox/route.ts privately with the lowercase hex SHA-256 digest of the owner's trimmed, lowercased sign-in email. The snapshot denies inbox access until configured. Use only behind trusted Sites authentication that sets and protects the identity headers. Never trust client-supplied identity headers on a standalone host.
+For a new deployment use your own Sites project ID in .openai/hosting.json. Configure the runtime secrets BROKER_EMAIL (owner sign-in email), LEAD_KEY_V1 and LIMIT_KEY (two independent 32-byte cryptographically random values encoded as base64). Use separate local test secrets in an ignored .dev.vars file. Never commit those values or log them. Keep the original LEAD_KEY_V1 available for as long as records need to be decrypted. Changing it without re-encrypting existing rows will make those records unreadable. Use only behind trusted Sites authentication that sets and protects the identity headers. Never trust client-supplied identity headers on a standalone host.
 
 No customer records, private owner settings or deployment credentials are included.

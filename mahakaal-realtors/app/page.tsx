@@ -34,7 +34,7 @@ export default function Page(){
  const data=new FormData(e.currentTarget),{name,phone,...fields}=Object.fromEntries(data)
  const details=(modal==='Enquire about similar homes'?'Sample reference — '+home.bed+' BHK '+home.type+', '+home.area+' ('+(home.rent?'rent':'buy')+')\n':'')+Object.entries(fields).map(([k,v])=>k+' — '+v).join('\n')
  A('Sending…')
- try{const res=await fetch('/api/enquire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,subject:modal,details})});A(res.ok?'done':res.status===400?'Please check your name and phone number.':'Please retry or contact us on Instagram.')}catch{A('Please retry or contact us on Instagram.')}
+ try{const res=await fetch('/api/enquire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,subject:modal,details})});A(res.ok?'done':res.status===429?'Too many requests. Try again in 10 minutes.':res.status===400?'Please check your name and phone number.':'Please retry or contact us on Instagram.')}catch{A('Please retry or contact us on Instagram.')}
  }
  return <main id="top">
  <section className="hero" style={{backgroundImage:'linear-gradient(90deg,rgba(2,26,32,.77),transparent 83%),linear-gradient(180deg,rgba(1,19,26,.58),transparent 39%,rgba(0,18,23,.26)),url('+['/hero.webp','/home3.webp','/home1.webp'][slide]+')'}}>
