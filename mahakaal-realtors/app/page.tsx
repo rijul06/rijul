@@ -43,7 +43,7 @@ export default function Page(){
  <section className="hero">
  <header>{brand}<nav className={menu?'shown':''}><a href="#top" onClick={()=>N(false)}>Home</a><button onClick={()=>{reset();jump()}}>Properties</button><a href="#services" onClick={()=>N(false)}>Our services</a><button onClick={()=>open('Contact us')}>Contact us</button></nav>
  <aside>{contact.phone&&<a className="direct" href={'tel:+'+dial(contact.phone)}><Phone/><span>{contact.phone}</span></a>}<button className="saved" aria-label={'Saved properties '+saved.length} onClick={()=>{O(true);jump()}}><Heart fill={saved.length?'currentColor':'none'}/>{saved.length||''}</button><button className="gold" onClick={()=>open('List your property')}><Plus/>List property</button><button className="hamb" aria-label="Menu" onClick={()=>N(!menu)}>{menu?<X/>:<Menu/>}</button></aside></header>
- <div className="intro"><div className="eyebrow">Independent property brokers</div>
+ <div className="intro"><div className="eyebrow" style={{textTransform:"none"}}>Mahakal realtors</div>
  <h1>Find a place<br/><em>to call home.</em></h1>
  <p>Buy, rent or sell with trust by your side.</p></div>
  <div className="scrollCue"><span/>Scroll to explore</div><div className="bottom"><div className="tabs">{['Buy','Rent'].map(x=><button key={x} aria-pressed={tab===x&&!only} onClick={()=>{T(x);reset()}}>{x}</button>)}<button onClick={()=>open('List your property')}>Sell</button></div>
