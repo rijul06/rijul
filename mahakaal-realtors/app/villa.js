@@ -5,11 +5,11 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Dimensions are in metres. Positive z faces the pool.
 export async function createVilla(canvas){
- const css=canvas.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"})?null:architecture(canvas)
- const renderer=css?null:new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'})
+ const css=canvas.getContext("webgl2",{alpha:true,antialias:false,powerPreference:"low-power"})?null:architecture(canvas)
+ const renderer=css?null:new T.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'low-power'})
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(46,1,.15,175)
  const textures=await Promise.all([0,1,2,3].map(i=>new T.TextureLoader().loadAsync('/villa'+i+'.webp')))
- for(const t of textures){t.colorSpace=T.SRGBColorSpace;t.anisotropy=4}
+ for(const t of textures){t.colorSpace=T.SRGBColorSpace;t.anisotropy=2}
  const [living,suite,sky,stone]=textures
  function paint(w,h,fn){
    const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h)
@@ -40,11 +40,12 @@ export async function createVilla(canvas){
  }
  const box=css?.box||((x,y,z,w,h,d,m)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z))
  const plane=css?.plane||((x,y,z,w,h,m,ry=0,rx=0)=>mesh(new T.PlaneGeometry(w,h),m,x,y,z,ry,rx))
+ const halos=basic(0xffffff,glow)
+ halos.blending=T.AdditiveBlending;halos.transparent=true;halos.depthWrite=false;halos.forceSinglePass=true
  function lamp(x,y,z,size=.72){
    if(css)return css.lamp(x,y,z)
    box(x,y,z,.113,.018,.113,light)
-   const s=new T.Sprite(new T.SpriteMaterial({map:glow,blending:T.AdditiveBlending,transparent:true,depthWrite:false}))
-   s.scale.setScalar(size);s.position.set(x,y-.03,z);scene.add(s)
+   plane(x,y-.03,z,size,size,halos,.3,-.45)
  }
  scene.add(new T.HemisphereLight(0xfff4e9,0xffb079,1.45))
  const sun=new T.DirectionalLight(0xffe0bb,1.8);sun.position.set(8,12,6);scene.add(sun)
@@ -133,7 +134,7 @@ export async function createVilla(canvas){
  for(const [mat,parts] of batches){
   scene.add(new T.Mesh(mergeGeometries(parts),mat));parts.forEach(g=>g.dispose())
  }
- const water=new Reflector(new T.PlaneGeometry(95,70),{textureWidth:768,textureHeight:512,multisample:0,clipBias:.002})
+ const water=new Reflector(new T.PlaneGeometry(95,70),{textureWidth:384,textureHeight:256,multisample:0,clipBias:.002})
  water.rotation.x=-Math.PI/2;water.position.set(0,-.12,23)
  water.material.fragmentShader=water.material.fragmentShader.replace('vec4 base = texture2DProj( tDiffuse, vUv );',`
  vec2 uv=vUv.xy/vUv.w;
@@ -142,20 +143,41 @@ export async function createVilla(canvas){
  vec4 base=texture2D(tDiffuse,uv);
  `).replace('blendOverlay( base.rgb, color )','base.rgb * vec3(.42,.58,.64) + vec3(.004,.075,.092)*(1.+.19*jitter)')
  scene.add(water)
- let W=0,H=0
- return {
-  draw(w,h,t,angle,mx,my,zoom){
-   if(renderer&&(W!==w||H!==h)){W=w;H=h;renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.55,2100/w));renderer.setSize(w,h,false)}
+ let W=0,H=0,view=-1
+ function pose(w,h,t,angle,zoom){
    const narrow=w/h<1.04
-   const a=.66+angle-.61*t+.06*mx,r=(narrow?Math.min(35,22*h/w):23)-4*Math.sin(Math.PI*t)-zoom*2
-   camera.position.set(Math.sin(a)*r,2.55+7*t+my*.48,Math.cos(a)*r)
+   const a=.66+angle-.61*t,r=(narrow?Math.min(35,22*h/w):23)-4*Math.sin(Math.PI*t)-zoom*2
+   camera.position.set(Math.sin(a)*r,2.55+7*t,Math.cos(a)*r)
    camera.lookAt(0,2.8+.2*t,0)
    camera.fov=44
    camera.setViewOffset(w,h,-w*(narrow?.07:.194)*(1-t),-h*(.04-.19*t),w,h)
-   camera.updateProjectionMatrix()
-   if(css)css.draw(w,h,camera);else renderer.render(scene,camera)
+ }
+ const nativeScroll=!!css&&CSS.supports('animation-timeline: scroll(root block)')
+ if(css)canvas.parentElement.classList.add('cachedVilla')
+ return {
+  cached:!!css,nativeScroll,
+  draw(w,h,t,angle,zoom){
+   if(css){
+    if(W!==w||H!==h||view!==angle){
+     W=w;H=h;view=angle
+     pose(w,h,0,angle,zoom);css.draw(w,h,camera,false)
+     pose(w,h,.89,angle,zoom);css.draw(w,h,camera,true)
+    }
+    if(!nativeScroll){
+     canvas.style.transform='translate3d('+(-13*t)+'%,'+(-17*t)+'%,0) scale('+(1+ .5*t)+')'
+     css.upper.style.opacity=String(Math.max(0,Math.min(1,(t-.32)/.21)))
+     css.upper.style.transform='translate3d(0,'+(12-23*t)+'%,0) scale('+(1.31-.1*t)+')'
+    }
+    return
+   }
+   if(W!==w||H!==h){
+    W=w;H=h;renderer.setDrawingBufferSize(w,h,Math.min(window.devicePixelRatio,1.35,Math.sqrt(1380000/(w*h))))
+   }
+   pose(w,h,t,angle,zoom)
+   renderer.render(scene,camera)
   },
   dispose(){
+   canvas.parentElement?.classList.remove('cachedVilla')
    scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
    textures.forEach(t=>t.dispose());water.dispose();renderer?.dispose();css?.dispose()
   }

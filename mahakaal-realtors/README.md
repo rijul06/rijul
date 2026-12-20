@@ -1,12 +1,18 @@
-# Mahakaal Realtors
+# Mahakaal Realtors 3D
 
 [Website](https://mahakaal-realtors.convivialounce16.chatgpt.site) · [Broker inbox](https://mahakaal-realtors.convivialounce16.chatgpt.site/inbox)
 
 A property brokerage website for buyers, tenants and owners. The property cards and generated photos are examples. Owners submit requests for review. Visitors can also reach the broker by phone, WhatsApp or Instagram.
 
+## Villa and camera
+
+The model is built in code. There is no separate model download. [Backdrop.tsx](./app/Backdrop.tsx) connects scrolling, pointer movement and the three camera buttons to the [Three.js scene](./app/villa.js). The [cached 3D renderer](./app/architecture.js) renders two camera views of the same villa when WebGL 2 is unavailable. The browser moves between them as you scroll. It refreshes the views when the window size or camera angle changes. The camera respects reduced-motion preferences.
+
+The scene uses [lounge](./public/villa0.webp), [bedroom](./public/villa1.webp), [sky](./public/villa2.webp) and [stone](./public/villa3.webp) textures. The [hero photograph](./public/hero.webp) appears while the scene loads.
+
 ## Development
 
-Use Node 22.13 or later. Run these commands in this directory on Linux or macOS.
+Use Node 22.13 or later with npm. From the repository root, enter the project directory with `cd mahakaal-realtors`. Run the commands below on Linux or macOS. For local form submissions, set the test secrets described under Hosting before starting the development server.
 
 ```sh
 npm ci
