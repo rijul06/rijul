@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /inbox
+Sitemap: https://mahakaal-realtors.convivialounce16.chatgpt.site/sitemap.xml
